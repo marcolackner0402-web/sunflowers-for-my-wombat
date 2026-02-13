@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sunflowers – Leaves Attached to Stem</title>
+  <style>
+    /* Base reset & static state – all animations paused initially */
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      background: #87CEEB; /* initial day sky */
+    }
+
+    /* All animations paused at start */
+    body * {
+      animation-play-state: paused !important;
+    }
+
+    /* START BUTTON – prominent, centered, will be hidden on click */
+    #startBtn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 18px 48px;
+      font-size: 28px;
+      font-weight: bold;
+      background: #ffcc00;
+      border: none;
+      border-radius: 60px;
+      color: #2d5a1e;
+      letter-spacing: 4px;
+      box-shadow: 0 8px 0 #b38f00, 0 12px 30px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 200;
+      border: 2px solid white;
+      transition: 0.07s;
+      animation-play-state: running !important;
+    }
+
+    #startBtn:hover {
+      background: #ffe066;
+      transform: translate(-50%, -52%);
+      box-shadow: 0 6px 0 #b38f00, 0 16px 40px rgba(0,0,0,0.4);
+    }
+
+    #startBtn.hidden {
+      display: none !important;
+    }
+
+    /* Ground */
+    .ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 50px;
+      background: #5a3e1b;
+      z-index: 5;
+    }
+
+    /* Sun */
+    .sun {
+      position: absolute;
+      top: 80px;
+      width: 80px;
+      height: 80px;
+      background: gold;
+      border-radius: 50%;
+      left: 80%;
+      transform: translateX(-50%) scale(0);
+      box-shadow: 0 0 40px rgba(255,215,0,0.8);
+      animation: sunCycle 24s linear 1 forwards;
+      z-index: 10;
+    }
+
+    /* Sunflower layout */
+    .sunflower {
+      position: relative;
+      width: 200px;
+      height: 260px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 20;
+    }
+
+    .sunflower.left { margin-right: 120px; }
+    .sunflower.right { margin-left: 120px; }
+
+    /* Stem - now as a container for leaves */
+    .stem {
+      position: relative;
+      width: 10px;
+      height: 0;
+      background: green;
+      border-radius: 10px;
+      animation: grow 2s forwards;
+    }
+
+    .left .stem { animation: grow 2s forwards; }
+    .right .stem { animation: grow 2s 3s forwards; }
+
+    @keyframes grow { 
+      0% { height: 0; }
+      100% { height: 200px; }
+    }
+
+    /* Flower head wrapper */
+    .head-wrapper {
+      position: absolute;
+      top: 40px;
+      transform-origin: bottom center;
+    }
+
+    .left .head-wrapper {
+      animation: lookLeftFlower 24s linear 1 forwards;
+    }
+
+    .right .head-wrapper {
+      animation: lookRightFlower 24s linear 1 forwards;
+    }
+
+    @keyframes lookLeftFlower {
+      0%, 40% { transform: rotate(0deg); }
+      45%, 58% { transform: rotate(30deg); }
+      63%, 100% { transform: rotate(20deg); }
+    }
+
+    @keyframes lookRightFlower {
+      0%, 40% { transform: rotate(0deg); }
+      45%, 55% { transform: rotate(30deg); }
+      60%, 100% { transform: rotate(-20deg); }
+    }
+
+    /* Flower center */
+    .flower {
+      width: 70px;
+      height: 70px;
+      background: #5c3a21;
+      border-radius: 50%;
+      position: relative;
+      transform: scale(0);
+      animation: bloom 1s ease-in-out 1 forwards;
+      transition: box-shadow 1s ease-in-out;
+    }
+
+    .flower.glow {
+      box-shadow: 0 0 40px #ffcc00, 0 0 80px #ffaa00;
+    }
+
+    @keyframes bloom { to { transform: scale(1); } }
+
+    /* Petals */
+    .petal {
+      position: absolute;
+      width: 25px;
+      height: 70px;
+      background: gold;
+      border-radius: 50% 50% 20% 20% / 60% 60% 20% 20%;
+      top: -35px;
+      left: 22px;
+      transform-origin: bottom center;
+      transform: scale(0) rotate(0deg);
+      opacity: 0;
+      animation: petalBloomRotate 1s forwards;
+    }
+
+    @keyframes petalBloomRotate {
+      to {
+        transform: scale(1) rotate(var(--rotate));
+        opacity: 1;
+      }
+    }
+
+    /* Sky animation */
+    @keyframes skyCycle {
+      0%, 50% { background: #87CEEB; }
+      55%, 100% { background: #0b1d3a; }
+    }
+
+    /* Sun movement */
+    @keyframes sunCycle {
+      0%, 35% { transform: translateX(-50%) scale(0); }
+      37%, 50% { transform: translateX(-50%) scale(1); }
+      55%, 100% { transform: translateX(-50%) scale(0); }
+    }
+
+    /* Class to resume all animations */
+    .animation-run * {
+      animation-play-state: running !important;
+    }
+
+    .animation-run {
+      animation: skyCycle 24s linear 1 forwards !important;
+    }
+
+    body:not(.animation-run) {
+      background: #87CEEB;
+    }
+    body:not(.animation-run) .sun {
+      transform: translateX(-50%) scale(0) !important;
+      animation: none !important;
+    }
+
+    /* ----- LYRICS – Top Left ----- */
+    .lyrics-container {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      pointer-events: none;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .lyrics-card {
+      background: rgba(255, 248, 225, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 25px 35px;
+      border-radius: 30px;
+      border: 2px solid #ffcc00;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 800px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .lyrics-card.show {
+      opacity: 1;
+    }
+
+    .lyrics-text {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      color: #2d3e1f;
+    }
+
+    /* Highlight styles */
+    .highlight-dark {
+      background: linear-gradient(145deg, #0b1d3a, #1a2f4f);
+      color: #e6e9f0 !important;
+      padding: 2px 14px;
+      border-radius: 40px;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.2), inset 0 0 5px rgba(255,255,240,0.3);
+      font-weight: 700;
+      border: 1px solid rgba(255, 240, 200, 0.3);
+      text-shadow: 0 0 8px rgba(173, 216, 230, 0.5);
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    .highlight-light {
+      background: radial-gradient(circle at 70% 30%, #ffd966, #ffb300);
+      color: #3d2b1a !important;
+      padding: 2px 14px;
+      border-radius: 40px;
+      box-shadow: 0 0 25px rgba(255, 200, 0, 0.7), inset 0 0 8px #fff9e6;
+      font-weight: 800;
+      border: 1px solid #fff9cc;
+      text-shadow: 0 0 10px white;
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    /* ----- LIGHT PARTICLES ----- */
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ffd700;
+      border-radius: 50%;
+      box-shadow: 0 0 20px #ffaa00, 0 0 40px #ffcc00;
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes floatLight {
+      0% { 
+        transform: translate(0, 0) scale(1); 
+        opacity: 0.9; 
+      }
+      100% { 
+        transform: translate(var(--x), var(--y)) scale(0.2); 
+        opacity: 0; 
+      }
+    }
+
+    /* Connection light between flowers */
+    .light-between {
+      position: absolute;
+      top: 140px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(255,215,0,0.8) 0%, rgba(255,165,0,0.4) 50%, rgba(255,215,0,0) 80%);
+      border-radius: 50%;
+      box-shadow: 0 0 60px #ffcc00, 0 0 120px #ffaa00;
+      z-index: 30;
+      opacity: 0;
+      transition: transform 2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1s;
+    }
+
+    .light-between.show {
+      transform: translateX(-50%) scale(1.5);
+      opacity: 0.8;
+    }
+
+    /* Audio element */
+    #bgAudio {
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .lyrics-text { font-size: 1.2rem; }
+      .lyrics-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- START BUTTON -->
+  <button id="startBtn">🌻 START</button>
+
+  <div class="sun"></div>
+  <div class="ground"></div>
+  
+  <!-- LIGHT BETWEEN FLOWERS -->
+  <div class="light-between" id="lightBetween"></div>
+
+  <!-- LEFT SUNFLOWER -->
+  <div class="sunflower left">
+    <div class="stem">
+      <!-- TWO LEAVES attached DIRECTLY to stem -->
+      <div class="leaf leaf-left leaf-1"></div>
+      <div class="leaf leaf-right leaf-2"></div>
+    </div>
+    <div class="head-wrapper"></div>
+  </div>
+
+  <!-- RIGHT SUNFLOWER -->
+  <div class="sunflower right">
+    <div class="stem">
+      <!-- TWO LEAVES attached DIRECTLY to stem -->
+      <div class="leaf leaf-left leaf-1"></div>
+      <div class="leaf leaf-right leaf-2"></div>
+    </div>
+    <div class="head-wrapper"></div>
+  </div>
+
+  <audio id="bgAudio" src="own_sunflower.mp3" preload="auto"></audio>
+
+  <!-- LYRICS OVERLAY -->
+  <div class="lyrics-container">
+    <div id="lyricsCard" class="lyrics-card">
+      <div id="lyricsText" class="lyrics-text"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const petalsCount = 14;
+      const leftDelay = 1.5;
+      const rightDelay = 4.5;
+
+      // --- CREATE PETALS AND CENTERS ---
+      document.querySelectorAll('.sunflower').forEach(flower => {
+        const wrapper = flower.querySelector('.head-wrapper');
+        const delay = flower.classList.contains('left') ? leftDelay : rightDelay;
+
+        for (let i = 0; i < petalsCount; i++) {
+          const petal = document.createElement('div');
+          petal.className = 'petal';
+          petal.style.setProperty('--rotate', `${i * 360 / petalsCount}deg`);
+          petal.style.animation = `petalBloomRotate 1s ${delay + i * 0.05}s forwards`;
+          wrapper.appendChild(petal);
+        }
+
+        const center = document.createElement('div');
+        center.className = 'flower';
+        center.style.animationDelay = `${delay}s`;
+        wrapper.appendChild(center);
+      });
+
+      // --- DOM elements ---
+      const startBtn = document.getElementById('startBtn');
+      const body = document.body;
+      const audio = document.getElementById('bgAudio');
+      const lyricsCard = document.getElementById('lyricsCard');
+      const lyricsText = document.getElementById('lyricsText');
+      const lightBetween = document.getElementById('lightBetween');
+
+      // --- LYRICS with highlights ---
+      function startLyricsReveal() {
+        // Reset and show card
+        lyricsCard.classList.add('show');
+        lyricsText.innerHTML = '';
+        
+        // The complete plain text
+        const plainText = `Have you heard of the sunflower theory?
+They say, when you give someone sunflowers, you should always give two, because when the sun shines bright, sunflowers face the light.
+But when night falls, they turn to face each other, finding light in one another.
+So when you gift someone sunflowers, you are really saying:
+Even in the dark, you’re my light.
+Beautiful, isn’t it?`;
+        
+        const totalChars = plainText.length;
+        const AUDIO_DURATION = 25000; // 25 seconds
+        const delayPerChar = (AUDIO_DURATION - 400) / totalChars;
+        
+        let currentIndex = 0;
+        
+        // Clear any existing interval
+        if (window.revealInterval) clearInterval(window.revealInterval);
+        
+        // Small pause before starting
+        setTimeout(() => {
+          window.revealInterval = setInterval(() => {
+            if (currentIndex < totalChars) {
+              // Get current plain text
+              let currentText = plainText.substring(0, currentIndex + 1);
+              
+              // Convert newlines to <br>
+              currentText = currentText.replace(/\n/g, '<br>');
+              
+              // ONLY highlight if we are in the last sentence AND the words are fully typed
+              if (currentText.includes('Even in the dark, you’re my light.')) {
+                // Replace dark and light with highlighted versions ONLY in the last sentence
+                currentText = currentText
+                  .replace('Even in the dark, you’re my light.', 
+                    'Even in the <span class="highlight-dark">dark</span>, you’re my <span class="highlight-light">light</span>.');
+              }
+              
+              lyricsText.innerHTML = currentText;
+              currentIndex++;
+            } 
+          }, delayPerChar);
+        }, 40);
+      }
+
+      // --- Light particles function ---
+      function createLightParticles(count = 30) {
+        const stage = document.body;
+        const leftFlower = document.querySelector('.sunflower.left .flower');
+        const rightFlower = document.querySelector('.sunflower.right .flower');
+        
+        if (!leftFlower || !rightFlower) return;
+        
+        const leftRect = leftFlower.getBoundingClientRect();
+        const rightRect = rightFlower.getBoundingClientRect();
+        
+        // Center point between flowers
+        const centerX = (leftRect.left + rightRect.right) / 2;
+        const centerY = leftRect.top - 20;
+        
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 40 + Math.random() * 80;
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance - 30;
+          
+          particle.style.left = centerX + 'px';
+          particle.style.top = centerY + 'px';
+          particle.style.setProperty('--x', x + 'px');
+          particle.style.setProperty('--y', y + 'px');
+          particle.style.animation = `floatLight ${1.2 + Math.random()}s forwards`;
+          particle.style.animationDelay = i * 0.03 + 's';
+          
+          stage.appendChild(particle);
+          setTimeout(() => particle.remove(), 2500);
+        }
+        
+        document.querySelectorAll('.flower').forEach(flower => {
+          flower.classList.add('glow');
+        });
+      }
+
+      // --- AUDIO TIME UPDATE ---
+      audio.addEventListener('timeupdate', function() {
+        if (audio.currentTime >= 15) {
+          createLightParticles(35);
+        }
+      });
+
+      // --- START BUTTON ---
+      startBtn.addEventListener('click', function() {
+        this.classList.add('hidden');
+        body.classList.add('animation-run');
+        
+        audio.volume = 0.6;
+        audio.play().catch(e => {
+          console.log('Audio playback failed:', e);
+        });
+        
+        startLyricsReveal();
+      });
+
+      // --- When audio ends ---
+      audio.addEventListener('ended', function() {
+        document.querySelectorAll('.flower').forEach(flower => {
+          flower.classList.add('glow');
+        });
+        if (lightBetween) {
+          lightBetween.style.opacity = '0.5';
+        }
+      });
+
+      audio.load();
+      
+    })();
+  </script>
+</body>
+</html>
